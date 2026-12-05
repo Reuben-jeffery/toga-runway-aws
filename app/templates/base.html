@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toga Fashion House Console</title>
+  
+  <link rel="icon" type="image/png" href="{% static 'images/image.png' %}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+
+  <style>
+    :root {
+      --toga-bg: #f8f9fa;
+      --toga-dark: #111111;
+      --toga-muted: #6c757d;
+      --toga-border: #e9ecef;
+      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    }
+
+    html, body {
+      height: 100%;
+    }
+    body { 
+      display: flex;
+      flex-direction: column;
+      background-color: var(--toga-bg); 
+      color: var(--toga-dark);
+      padding-top: 85px; 
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .main-wrapper {
+      flex: 1 0 auto;
+    }
+    footer { 
+      flex-shrink: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--toga-border);
+    }
+
+    /* Fixed-Top Brand Navigation */
+    .navbar-toga {
+      background-color: var(--toga-dark) !important;
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+    .navbar-toga .navbar-brand span { 
+      font-weight: 800; 
+      font-size: 1.2rem; 
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .navbar-toga .nav-link {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.6rem 1rem !important;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    .navbar-toga .nav-link:hover,
+    .navbar-toga .nav-item.active .nav-link {
+      color: #ffffff !important;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .btn-toga-logout {
+      background: none; border: none; 
+      color: #dc3545; font-size: 0.85rem; font-weight: 600;
+      padding: 0.6rem 1rem; transition: opacity 0.2s ease;
+    }
+    .btn-toga-logout:hover { opacity: 0.8; }
+
+    /* Premium Interface Cards */
+    .toga-card {
+      background: #ffffff;
+      border: 1px solid var(--toga-border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+    }
+    .toga-card-header {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      color: var(--toga-muted);
+    }
+    
+    /* DataTables Overrides for Luxury Presentation */
+    .table th {
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      background-color: #fafafa;
+    }
+    .dataTables_filter input {
+      border: 1px solid var(--toga-border) !important;
+      border-radius: 6px !important;
+      padding: 6px 12px;
+    }
+
+    @media (max-width: 991.98px) {
+      .navbar-toga .nav-link { padding: 0.5rem 0 !important; background: none !important; }
+      .btn-toga-logout { padding: 0.5rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+  <nav class="navbar navbar-expand-lg navbar-toga fixed-top shadow-sm">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center" href="{% url 'dashboard' %}">
+        <img src="{% static 'images/image.png' %}" alt="Toga Brandmark" height="32" class="me-2">
+        <span>Toga Fashion House</span>
+      </a>
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#togaNavbar">
+        <i class="fa fa-bars"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="togaNavbar">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+          <li class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'dashboard' %}"><i class="fa fa-chart-pie me-2"></i>User Dashboard</a>
+          </li>
+          <li class="nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'admin_dashboard' %}"><i class="fa fa-sliders me-2"></i>Admin Dashboard</a>
+          </li>
+          <li class="nav-item {% if request.resolver_match.url_name == 'client_list' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'client_list' %}"><i class="fa fa-user-tie me-2"></i>Clients</a>
+          </li>
+          <li class="nav-item {% if request.resolver_match.url_name == 'inventory_list' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'inventory_list' %}"><i class="fa fa-layer-group me-2"></i>Inventory</a>
+          </li>
+          <li class="nav-item {% if request.resolver_match.url_name == 'measurement_list' %}active{% endif %}">
+            <a class="nav-link" href="{% url 'measurement_list' %}"><i class="fa fa-ruler me-2"></i>Measurements</a>
+          </li>
+          <li class="nav-item ms-lg-2">
+            <form method="post" action="{% url 'logout' %}" class="d-inline m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn-toga-logout"><i class="fa fa-sign-out-alt me-1"></i>Logout</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4 mt-3">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm border-0 bg-white" role="alert" style="border-left: 4px solid var(--toga-dark) !important;">
+          <small class="fw-semibold text-dark">{{ message }}</small>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <div class="container-fluid px-4 mt-3">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<footer class="text-center py-4 mt-5">
+  <p class="mb-0 text-muted small fw-medium">&copy; 2026 <span class="text-dark fw-bold">Toga Fashion House</span> Management System. All rights reserved.</p>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function () {
+  if ($('.toga-table tbody tr').length > 0) {
+    $('.toga-table').DataTable({
+      responsive: true,
+      pageLength: 10,
+      dom: '<"d-flex justify-content-between align-items-center mb-3"f>rtip',
+      language: { search: "", searchPlaceholder: "Search records..." }
+    });
+  }
+});
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

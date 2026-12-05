@@ -1,0 +1,43 @@
+# Local development only: the passwords below never leave your PC.
+# On AWS the app uses RDS and secrets from SSM Parameter Store instead.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: toga
+      POSTGRES_USER: toga
+      POSTGRES_PASSWORD: toga-local-only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toga -d toga"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: ./app
+    image: toga:dev
+    environment:
+      DEBUG: "false"
+      SECRET_KEY: local-dev-secret-key-not-for-production
+      DATABASE_URL: postgres://toga:toga-local-only@db:5432/toga
+      ALLOWED_HOSTS: localhost,127.0.0.1
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn TogaProject.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+volumes:
+  pgdata:

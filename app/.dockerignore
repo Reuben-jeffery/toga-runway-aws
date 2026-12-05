@@ -1,0 +1,12 @@
+.git
+**/__pycache__
+**/*.pyc
+db.sqlite3
+.env
+.env.*
+staticfiles/
+venv/
+togaenv/
+media/
+Dockerfile
+.dockerignore

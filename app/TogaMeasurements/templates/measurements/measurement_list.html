@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Measurements Records{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark"><i class="fa fa-ruler-combined me-2 text-info"></i> Measurements</h2>
+    <a href="{% url 'measurement_select_gender' %}" class="btn btn-success shadow-sm">
+      <i class="fa fa-plus-circle me-1"></i> Add New
+    </a>
+  </div>
+
+  <form method="get" class="mb-4">
+    <div class="input-group shadow-sm">
+      <input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Search by client name...">
+      <button class="btn btn-primary" type="submit"><i class="fa fa-search me-1"></i> Search</button>
+      {% if request.GET.q %}
+        <a href="{% url 'measurement_list' %}" class="btn btn-outline-secondary">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="row">
+    {% for title, measurements, color, icon, table_class in data_list %}
+    <div class="col-12 mb-4">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body">
+          <h5 class="text-{{ color }} mb-3"><i class="fa {{ icon }} me-2"></i> {{ title }}</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-{{ color }} opacity-75">
+                <tr>
+                  <th>Date</th><th>Client</th><th>Phone</th><th>Measurement 1</th><th>Measurement 2</th><th>Tailor</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in measurements %}
+                <tr>
+                  <td><small>{{ m.date|date:"M d, Y" }}</small></td>
+                  <td><a href="{% url 'client_detail' m.client.id %}" class="text-decoration-none fw-bold">{{ m.client.name }}</a></td>
+                  <td>{{ m.client.phone_number|default:"—" }}</td>
+                  
+                  {# Conditional display to prevent VariableDoesNotExist errors #}
+                  <td>
+                    {% if title == "Men's Measurements" %}
+                      {{ m.ch|default:"—" }}
+                    {% else %}
+                      {{ m.b|default:m.ch|default:"—" }}
+                    {% endif %}
+                  </td>
+                  
+                  <td>{{ m.w|default:"—" }}</td>
+                  <td>{{ m.tailors_name|default:"—" }}</td>
+                  <td>
+                    <div class="btn-group">
+                      <a href="{% url 'measurement_edit' m.id %}" class="btn btn-sm btn-outline-warning"><i class="fa fa-edit"></i></a>
+                      <a href="{% url 'measurement_delete' m.id %}" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i></a>
+                    </div>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center py-4 text-muted">No records found.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

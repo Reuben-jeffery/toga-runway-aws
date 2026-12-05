@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Destructive Deletion — {{ client.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+            
+            <div class="text-center mb-5">
+                <h1 class="h2 mb-2">Archive Client Registry</h1>
+                <p class="text-uppercase tracking-wider small style-gray-muted" style="letter-spacing: 1.5px;">
+                    Account Termination Sequence
+                </p>
+            </div>
+
+            <div class="card border-0">
+                <div class="card-body p-4 p-md-5 text-center" style="background-color: var(--bs-gray-100); border-radius: var(--bs-border-radius);">
+                    
+                    <p class="mb-4 text-dark fs-5" style="font-weight: 500;">
+                        Are you sure you want to permanently delete the profile directory for 
+                        <span class="d-block mt-2 h3 text-black font-bold">{{ client.name }}</span>
+                    </p>
+                    
+                    <p class="small text-secondary mb-5" style="line-height: 1.6; max-width: 85%; margin: 0 auto;">
+                        This operation is immediate and irreversible. The system will cleanly purge all associated 
+                        <code style="color: var(--bs-dark); font-weight: 600;">{{ client.phone }}</code> historical measurement sets, 
+                        tailoring files, and linked inventory data logs.
+                    </p>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-3">
+                        
+                        <form method="post" class="w-100 w-sm-auto m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn w-100 px-4 py-2" 
+                                    style="background-color: var(--bs-dark); color: var(--bs-white); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.5px; border-radius: var(--bs-border-radius); border: 1px solid var(--bs-dark);">
+                                Confirm Deletion
+                            </button>
+                        </form>
+                        
+                        <a href="{% url 'client_detail' client.id %}" 
+                           class="btn w-100 w-sm-auto px-4 py-2" 
+                           style="background-color: transparent; color: var(--bs-gray-700); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.5px; border-radius: var(--bs-border-radius); border: 1px solid var(--bs-gray-300);">
+                            Cancel & Return
+                        </a>
+                        
+                    </div>
+                    
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

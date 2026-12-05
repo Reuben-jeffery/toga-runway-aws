@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}
+{% block title %}Toga Fashion House | Console{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5" style="background-color: #fdfcf9; min-height: 100vh;">
+
+    <div class="text-center mb-5">
+        <div class="mb-3">
+            <img src="{% static 'images/image.png' %}" alt="Toga Logo" height="80" class="shadow-sm rounded-circle">
+        </div>
+        <h1 class="display-5 fw-extrabold text-dark mb-2" style="letter-spacing: -1.5px;">Toga Fashion House</h1>
+        <div class="d-flex justify-content-center align-items-center gap-3">
+            <span style="width: 40px; height: 1px; background: #e0dcd7;"></span>
+            <span class="text-uppercase text-muted" style="letter-spacing: 4px; font-size: 0.75rem; font-weight: 700;">Atelier Performance Console</span>
+            <span style="width: 40px; height: 1px; background: #e0dcd7;"></span>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 h-100 p-4 rounded-4 shadow-sm bg-white">
+                <h6 class="text-uppercase text-muted fw-bold small" style="letter-spacing: 1.5px;">Active Clients</h6>
+                <h2 class="display-5 fw-bold my-3">{{ client_count }}</h2>
+                <span class="text-success small fw-semibold"><i class="fa fa-trending-up me-1"></i> Client records updated</span>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 h-100 p-4 rounded-4 shadow-sm" style="background: #111111; color: white;">
+                <h6 class="text-uppercase text-white-50 fw-bold small" style="letter-spacing: 1.5px;">Outstanding Bal.</h6>
+                <h2 class="display-5 fw-bold my-3">₦{{ total_outstanding|intcomma }}</h2>
+                <a href="{% url 'inventory_list' %}" class="text-white small text-decoration-underline">Review pending ledgers →</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 h-100 p-4 rounded-4 shadow-sm bg-white">
+                <h6 class="text-uppercase text-muted fw-bold small" style="letter-spacing: 1.5px;">Measurement Logs</h6>
+                <h2 class="display-5 fw-bold my-3">{{ measurement_count }}</h2>
+                <div class="d-flex gap-3 text-muted small">
+                    <span>👔 {{ men_measurement_count }} Men</span>
+                    <span>👗 {{ women_measurement_count }} Women</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold m-0"><i class="fa fa-clock text-dark me-2"></i> Immediate Collections</h5>
+                    <span class="badge bg-dark rounded-pill px-3">{{ upcoming_due.count }} pending</span>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="text-muted text-uppercase small">
+                            <tr>
+                                <th>Client</th>
+                                <th class="text-end">Balance</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inv in upcoming_due %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width:40px; height:40px; font-weight:700; border: 1px solid #eee;">{{ inv.client.name|slice:":1" }}</div>
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ inv.client.name }}</div>
+                                            <small class="text-muted">{{ inv.description|truncatechars:25 }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end fw-bold">₦{{ inv.balance|floatformat:0|intcomma }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'inventory_detail' inv.id %}" class="btn btn-sm btn-outline-dark rounded-pill px-3">View</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center py-5 text-muted">All clear! No collections due.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100">
+                <h6 class="text-uppercase fw-bold text-muted mb-4" style="letter-spacing: 1px; font-size: 0.75rem;">Inventory Distribution</h6>
+                <canvas id="inventoryChart" style="max-height: 250px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card { transition: transform 0.2s ease, box-shadow 0.2s ease; border: 1px solid rgba(0,0,0,0.03); }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.07) !important; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('inventoryChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ inventory_labels|safe }},
+            datasets: [{
+                data: {{ inventory_counts|safe }},
+                backgroundColor: '#111111',
+                borderRadius: 6
+            }]
+        },
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } } 
+        }
+    });
+</script>
+{% endblock %}

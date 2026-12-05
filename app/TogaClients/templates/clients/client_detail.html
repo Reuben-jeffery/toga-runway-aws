@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Client Profile — {{ client.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-4 mb-5">
+        <div>
+            <span class="text-uppercase tracking-wider small style-gray-muted d-block" style="letter-spacing: 1.5px; font-weight: 600; color: #8c857e; user-select: none;">
+                Atelier Client Profile
+            </span>
+            <h1 class="h2 text-black font-bold m-0 mt-1" style="letter-spacing: -0.5px;">{{ client.name }}</h1>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a href="{% url 'client_edit' client.id %}" class="btn px-3 py-2 transition-smooth" 
+               style="background-color: transparent; color: var(--bs-dark); font-weight: 600; font-size: 0.8rem; border: 1px solid var(--bs-gray-300); border-radius: var(--bs-border-radius);">
+                Edit Profile
+            </a>
+            <a href="{% url 'client_delete' client.id %}" class="btn px-3 py-2 transition-smooth custom-btn-danger" 
+               style="background-color: transparent; color: #b02a37; font-weight: 600; font-size: 0.8rem; border: 1px solid #f5c2c7; border-radius: var(--bs-border-radius);">
+                Delete Account
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-5">
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 sticky-top" style="background-color: var(--bs-gray-100); border-radius: var(--bs-border-radius); top: 2rem;">
+                <div class="card-body p-4">
+                    <h5 class="text-uppercase tracking-wider small mb-4" style="letter-spacing: 1px; font-weight: 700; color: var(--bs-gray-700); user-select: none;">
+                        Client Information
+                    </h5>
+                    
+                    <div class="mb-4">
+                        <label class="d-block small text-muted text-uppercase mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px; font-weight: 600;">Phone Number</label>
+                        <code class="font-monospace text-dark d-block ps-0" style="font-size: 0.95rem; background: transparent;">{{ client.phone|default:"—" }}</code>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="d-block small text-muted text-uppercase mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px; font-weight: 600;">Gender</label>
+                        <span class="text-dark d-block" style="font-weight: 600; font-size: 0.9rem;">{{ client.get_gender_display|default:"—" }}</span>
+                    </div>
+                    
+                    {% if client.last_order_date %}
+                    <div class="mb-0">
+                        <label class="d-block small text-muted text-uppercase mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px; font-weight: 600;">Last Order Date</label>
+                        <span class="text-dark font-monospace d-block" style="font-size: 0.9rem;">{{ client.last_order_date|date:"Y-m-d" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            
+            <div class="card border-0 mb-5 bg-transparent">
+                <div class="card-body p-0">
+                    <h5 class="text-uppercase tracking-wider small mb-3" style="letter-spacing: 1px; font-weight: 700; color: var(--bs-dark); user-select: none;">
+                        Orders & Garments
+                    </h5>
+                    
+                    {% if inventories %}
+                    <div class="table-responsive">
+                        <table class="table align-middle border-0 m-0" style="font-size: 0.9rem;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid var(--bs-gray-200); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--bs-gray-600); user-select: none;">
+                                    <th class="ps-0 py-3 fw-bold">Description</th>
+                                    <th class="py-3 text-end fw-bold">Total Price</th>
+                                    <th class="py-3 text-end fw-bold">Deposit Paid</th>
+                                    <th class="py-3 text-end fw-bold">Balance Due</th>
+                                    <th class="py-3 text-center fw-bold">Status</th>
+                                    <th class="pe-0 py-3 text-end fw-bold">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in inventories %}
+                                <tr style="border-bottom: 1px solid var(--bs-gray-200);">
+                                    <td class="ps-0 py-3 text-dark fw-semibold" style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        {{ inv.description }}
+                                    </td>
+                                    <td class="py-3 text-end font-monospace">₦{{ inv.amount_charged }}</td>
+                                    <td class="py-3 text-end font-monospace text-secondary">₦{{ inv.amount_deposited }}</td>
+                                    <td class="py-3 text-end font-monospace" style="font-weight: 600; color: {% if inv.balance > 0 %}#b02a37{% else %}var(--bs-dark){% endif %};">
+                                        ₦{{ inv.balance }}
+                                    </td>
+                                    <td class="py-3 text-center">
+                                        {% if inv.paid_fully %}
+                                            <span style="padding: 0.25rem 0.5rem; background: #eeebe7; color: #2b2927; border-radius: 4px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; user-select: none;">Fully Paid</span>
+                                        {% else %}
+                                            <span style="padding: 0.25rem 0.5rem; background: #f6f4f0; color: #5c5552; border-radius: 4px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; user-select: none;">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="pe-0 py-3 text-end">
+                                        <a href="{% url 'inventory_detail' inv.id %}" class="text-dark small toga-inline-link" style="font-weight: 700; text-decoration: none;">View Order →</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="py-4 border-bottom">
+                        <p class="text-muted small m-0 font-monospace">No orders found for this client.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 bg-transparent">
+                <div class="card-body p-0">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-uppercase tracking-wider small m-0" style="letter-spacing: 1px; font-weight: 700; color: var(--bs-dark); user-select: none;">
+                            Sizing & Measurements
+                        </h5>
+                        
+                        {% if client.gender == "M" %}
+                            <a href="{% url 'add_men_measurement' client.id %}" class="btn px-3 py-1" style="background-color: var(--bs-dark); color: white; font-weight: 600; font-size: 0.75rem; border-radius: var(--bs-border-radius);">
+                                + Add Measurement
+                            </a>
+                        {% elif client.gender == "F" %}
+                            <a href="{% url 'add_women_measurement' client.id %}" class="btn px-3 py-1" style="background-color: var(--bs-dark); color: white; font-weight: 600; font-size: 0.75rem; border-radius: var(--bs-border-radius);">
+                                + Add Measurement
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    {% if client.gender == "M" %}
+                        {% if men_measurements %}
+                        <div class="table-responsive">
+                            <table class="table align-middle border-0 m-0" style="font-size: 0.9rem;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--bs-gray-200); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--bs-gray-600); user-select: none;">
+                                        <th class="ps-0 py-3 fw-bold">Date Taken</th>
+                                        <th class="py-3 fw-bold">Chest (in)</th>
+                                        <th class="py-3 fw-bold">Waist (in)</th>
+                                        <th class="py-3 fw-bold">Hips (in)</th>
+                                        <th class="py-3 fw-bold">Tailor</th>
+                                        <th class="pe-0 py-3 text-end fw-bold">Link</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for m in men_measurements %}
+                                    <tr style="border-bottom: 1px solid var(--bs-gray-200);">
+                                        <td class="ps-0 py-3 text-dark font-monospace" style="font-weight: 600;">{{ m.date|date:"Y-m-d" }}</td>
+                                        <td class="py-3 font-monospace">{{ m.ch|default:"—" }}</td>
+                                        <td class="py-3 font-monospace">{{ m.w|default:"—" }}</td>
+                                        <td class="py-3 font-monospace">{{ m.hip|default:"—" }}</td>
+                                        <td class="py-3 text-secondary" style="font-size: 0.85rem;">{{ m.tailors_name|default:"—" }}</td>
+                                        <td class="pe-0 py-3 text-end">
+                                            <a href="{% url 'measurement_detail' m.id %}" class="text-dark small toga-inline-link" style="font-weight: 700; text-decoration: none;">View Details</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="py-4 border-bottom">
+                            <p class="text-muted small m-0 font-monospace">No male measurements recorded yet.</p>
+                        </div>
+                        {% endif %}
+
+                    {% elif client.gender == "F" %}
+                        {% if women_measurements %}
+                        <div class="table-responsive">
+                            <table class="table align-middle border-0 m-0" style="font-size: 0.9rem;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--bs-gray-200); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--bs-gray-600); user-select: none;">
+                                        <th class="ps-0 py-3 fw-bold">Date Taken</th>
+                                        <th class="py-3 fw-bold">Bust (in)</th>
+                                        <th class="py-3 fw-bold">Waist (in)</th>
+                                        <th class="py-3 fw-bold">Hips (in)</th>
+                                        <th class="py-3 fw-bold">Tailor</th>
+                                        <th class="pe-0 py-3 text-end fw-bold">Link</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for w in women_measurements %}
+                                    <tr style="border-bottom: 1px solid var(--bs-gray-200);">
+                                        <td class="ps-0 py-3 text-dark font-monospace" style="font-weight: 600;">{{ w.date|date:"Y-m-d" }}</td>
+                                        <td class="py-3 font-monospace">{{ w.b|default:"—" }}</td>
+                                        <td class="py-3 font-monospace">{{ w.w|default:"—" }}</td>
+                                        <td class="py-3 font-monospace">{{ w.hip|default:"—" }}</td>
+                                        <td class="py-3 text-secondary" style="font-size: 0.85rem;">{{ w.tailors_name|default:"—" }}</td>
+                                        <td class="pe-0 py-3 text-end">
+                                            <a href="{% url 'measurement_detail' w.id %}" class="text-dark small toga-inline-link" style="font-weight: 700; text-decoration: none;">View Details</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="py-4 border-bottom">
+                            <p class="text-muted small m-0 font-monospace">No female measurements recorded yet.</p>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="mt-5 pt-4 border-top">
+        <a href="{% url 'client_list' %}" class="text-uppercase tracking-wider small text-decoration-none toga-back-link d-inline-flex align-items-center" 
+           style="letter-spacing: 1px; font-weight: 700; color: var(--bs-dark); transition: color 0.15s ease-in-out;">
+            ← Return to Directory
+        </a>
+    </div>
+
+</div>
+
+<style>
+    .transition-smooth {
+        transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+    }
+    .btn:hover {
+        background-color: var(--bs-dark) !important;
+        color: var(--bs-white) !important;
+        border-color: var(--bs-dark) !important;
+    }
+    .custom-btn-danger:hover {
+        background-color: #b02a37 !important;
+        color: var(--bs-white) !important;
+        border-color: #b02a37 !important;
+    }
+    .toga-inline-link {
+        transition: color 0.15s ease-in-out;
+    }
+    .toga-inline-link:hover {
+        color: #8c857e !important;
+    }
+    .toga-back-link:hover {
+        color: #8c857e !important;
+    }
+</style>
+{% endblock %}
