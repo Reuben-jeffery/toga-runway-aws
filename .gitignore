@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Terraform ---
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.tfvars
+!example.tfvars
+.terraform.tfstate.lock.info
+
+# --- Secrets and keys ---
+.env
+.env.*
+!.env.example
+*.pem
