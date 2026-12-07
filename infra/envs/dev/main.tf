@@ -1,2 +1,35 @@
-# The dev environment. Phase 3 adds the modules here:
-# network, security groups, ECR, EC2, RDS and SSM parameters.
+# The dev environment: wires the modules together.
+
+locals {
+  name = "${var.project}-${var.environment}"
+}
+
+module "network" {
+  source = "../../modules/network"
+  name   = local.name
+}
+
+module "ecr" {
+  source = "../../modules/ecr"
+  name   = var.project
+}
+
+module "compute" {
+  source            = "../../modules/compute"
+  name              = local.name
+  subnet_id         = module.network.public_subnet_ids[0]
+  security_group_id = module.network.app_sg_id
+}
+
+module "secrets" {
+  source = "../../modules/secrets"
+  name   = "${var.project}/${var.environment}"
+}
+
+module "database" {
+  source            = "../../modules/database"
+  name              = local.name
+  subnet_ids        = module.network.private_subnet_ids
+  security_group_id = module.network.db_sg_id
+  password          = module.secrets.db_password
+}
