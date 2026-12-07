@@ -1,0 +1,29 @@
+# Production: runs on the EC2 server, next to nginx.conf and a .env file.
+# The database is RDS, so there is no db service here.
+# .env is written on the server from SSM Parameter Store and is never committed.
+# It holds IMAGE (the ECR image to run) and the app's settings.
+services:
+  app:
+    image: ${IMAGE:?set IMAGE in .env to the ECR image to deploy}
+    env_file: .env
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
