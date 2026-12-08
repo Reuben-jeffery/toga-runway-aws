@@ -23,7 +23,7 @@ variable "environment" {
 }
 
 variable "github_repo" {
-  description = "GitHub repo (owner/name) whose main branch may deploy"
+  description = "GitHub repo whose main branch may deploy, as in its OIDC token subject (immutable format: owner@id/repo@id)"
   type        = string
-  default     = "Reuben-jeffery/toga-runway-aws"
+  default     = "Reuben-jeffery@193407947/toga-runway-aws@1485123877"
 }
