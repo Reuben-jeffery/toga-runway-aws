@@ -41,3 +41,14 @@ module "github_oidc" {
   ecr_repository_arn = module.ecr.repository_arn
   instance_id        = module.compute.instance_id
 }
+
+module "monitoring" {
+  source           = "../../modules/monitoring"
+  name             = local.name
+  log_group_prefix = "/${var.project}/${var.environment}"
+  aws_region       = var.aws_region
+  alert_email      = var.alert_email
+  instance_id      = module.compute.instance_id
+  server_public_ip = module.compute.public_ip
+  db_identifier    = module.database.identifier
+}
