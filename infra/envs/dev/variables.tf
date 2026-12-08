@@ -21,3 +21,9 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "github_repo" {
+  description = "GitHub repo (owner/name) whose main branch may deploy"
+  type        = string
+  default     = "Reuben-jeffery/toga-runway-aws"
+}

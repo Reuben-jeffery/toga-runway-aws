@@ -17,3 +17,7 @@ output "db_endpoint" {
 output "ssm_parameter_names" {
   value = module.secrets.parameter_names
 }
+
+output "github_deploy_role_arn" {
+  value = module.github_oidc.role_arn
+}

@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from datetime import timedelta
 
-from .models import Inventory, Deposit
+from .models import Inventory
 from .forms import InventoryForm, DepositForm
 
 # ---------------- INVENTORY VIEWS ---------------- #

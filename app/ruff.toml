@@ -1,0 +1,10 @@
+# Lint rules for CI. Pyflakes ("F") catches real bugs such as undefined names and unused imports.
+# Django generates migrations, so they are skipped.
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["F"]
+
+[lint.per-file-ignores]
+# Importing signals in ready() registers them; the import is used for its side effect.
+"TogaInventory/apps.py" = ["F401"]

@@ -33,3 +33,11 @@ module "database" {
   security_group_id = module.network.db_sg_id
   password          = module.secrets.db_password
 }
+
+module "github_oidc" {
+  source             = "../../modules/github-oidc"
+  name               = local.name
+  github_repo        = var.github_repo
+  ecr_repository_arn = module.ecr.repository_arn
+  instance_id        = module.compute.instance_id
+}
