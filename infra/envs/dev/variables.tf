@@ -27,3 +27,8 @@ variable "github_repo" {
   type        = string
   default     = "Reuben-jeffery@193407947/toga-runway-aws@1485123877"
 }
+
+variable "alert_email" {
+  description = "Email address for alarm emails. Set it in terraform.tfvars (gitignored), never in code"
+  type        = string
+}

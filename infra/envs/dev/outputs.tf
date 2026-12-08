@@ -21,3 +21,15 @@ output "ssm_parameter_names" {
 output "github_deploy_role_arn" {
   value = module.github_oidc.role_arn
 }
+
+output "dashboard_url" {
+  value = module.monitoring.dashboard_url
+}
+
+output "log_group_names" {
+  value = module.monitoring.log_group_names
+}
+
+output "cloudwatch_agent_config_parameter" {
+  value = module.compute.cloudwatch_agent_config_parameter
+}

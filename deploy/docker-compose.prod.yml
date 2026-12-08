@@ -2,16 +2,19 @@
 # The database is RDS, so there is no db service here.
 # .env is written on the server from SSM Parameter Store and is never committed.
 # It holds IMAGE (the ECR image to run) and the app's settings.
+# Logs go to CloudWatch Logs through Docker's awslogs driver, using the server's IAM role.
+# The log groups are made by Terraform (infra/modules/monitoring) and keep logs 14 days.
 services:
   app:
     image: ${IMAGE:?set IMAGE in .env to the ECR image to deploy}
     env_file: .env
     restart: unless-stopped
     logging:
-      driver: json-file
+      driver: awslogs
       options:
-        max-size: "10m"
-        max-file: "3"
+        awslogs-region: us-east-1
+        awslogs-group: /toga-runway-aws/dev/app
+        tag: "{{.Name}}"
 
   nginx:
     image: nginx:1.27-alpine
@@ -23,7 +26,8 @@ services:
       - app
     restart: unless-stopped
     logging:
-      driver: json-file
+      driver: awslogs
       options:
-        max-size: "10m"
-        max-file: "3"
+        awslogs-region: us-east-1
+        awslogs-group: /toga-runway-aws/dev/nginx
+        tag: "{{.Name}}"
